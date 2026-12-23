@@ -120,8 +120,8 @@ function drawLearn(){
   if(S.lm==="lad"){
     var l=LL[li],L=el("div","lad");
     l.forEach(function(w,i){
-      var b=btn("rung","",function(){stopAll();ri=i;drawLearn();tapSay(w)},w);b.appendChild(tiles(w,fresh(l,i),"new"));
-      if(pic(w))b.appendChild(el("span","rp",pic(w)));if(i===ri)b.insertBefore(el("span","mk","🐒"),b.firstChild);
+      var b=btn("rung","",function(){stopAll();ri=i;drawLearn();tapSay(pair(l[i-1],w),.7)},w);b.appendChild(tiles(w,fresh(l,i),"new"));
+      if(pic(w))b.appendChild(el("span","rp",pic(w)));b.appendChild(el("span","rs","🔊"));if(i===ri)b.insertBefore(el("span","mk","🐒"),b.firstChild);
       b.setAttribute("aria-pressed",i===ri);L.appendChild(b)});
     c.appendChild(L);
     var t=ri?l[ri-1]+" + <b style=\"color:var(--ok)\">"+l[ri][fresh(l,ri)]+"</b> = "+l[ri]:"Tap a step to hear it";
@@ -267,11 +267,11 @@ function nextQ(){
   if(Q.t==="line"){if(q.given===0)Q.at=1;Q.ch=shuffle(q.lad.filter(function(_,i){return i!==q.given}).concat(q.trick||[]))}
   if(Q.t==="listen")Q.ch=wordChoices(q,L);
   drawCard();drawOpts();
-  if(Q.t==="line")say("Line up the words. Start with the small one.");
-  else say(ask());
+  say(ask());
 }
+var LINEUP="Line up the words. Start with the small one.";
 /* the full sentence, said every time: the word we have, then the word to make */
-function ask(){return Q.from&&!Q.done?Q.from+". Make "+Q.o+".":Q.o}
+function ask(){if(Q.t==="line"&&!Q.done)return LINEUP;return Q.from&&!Q.done?Q.from+". Make "+Q.o+".":Q.o}
 function drawProg(){$("prog").innerHTML=G.list.map(function(_,i){return'<i class="'+(i<G.res.length?(G.res[i]?"ok":"miss"):i===G.i?"cur":"")+'"></i>'}).join("")}
 function rung(L,o){ /* o: word, at, how, empty, bar, len, pic, mk, now */
   var r=el("div","rung"+(o.now?" now":""));
@@ -280,8 +280,14 @@ function rung(L,o){ /* o: word, at, how, empty, bar, len, pic, mk, now */
   else r.appendChild(tiles(o.word,o.at===undefined?-1:o.at,o.how,o.empty));
   if(o.mk)r.appendChild(el("span","mk "+(o.mk===1?"":o.mk),"🐒"));
   if(o.pic)r.appendChild(el("span","rp",o.pic));
+  if(o.say){r.appendChild(btn("rs","🔊",null,"Hear "+(o.now?"what to make":o.word)));r.onclick=function(){hearStep(o.say)}}
   L.appendChild(r);
 }
+/* a tap on a step says the word before it, then its own word: "plan. plant." */
+function pair(a,b){return(a?a+". ":"")+b+"."}
+function hearStep(t){tapSay(t,.7);if(Q&&Q.done)later(3200)} /* wait for the child before moving on */
+/* which letter is new or changed in b */
+function changed(a,b){if(!a)return-1;return b.length>a.length?added(a,b)[0]:swapped(a,b)}
 function drawCard(){
   var c=$("qCard"),q=Q.q,o=Q.o,L=S.level,d=Q.done,hard=L==="hard";c.innerHTML="";
   var txt={grow:Q.stage?"Where does "+(Q.t==="grow"?o[Q.spot]:"")+" go?":"Add one letter to climb up!",take:"Pop one letter to climb down!","double":Q.add?"Add one letter!":"Change one letter!",line:q.trick?"Small to tall. One word is a trick!":"Tap the words, small to tall!",listen:"Listen. Tap the word!"}[Q.t];
@@ -289,31 +295,33 @@ function drawCard(){
   var h=el("div","head"),see=pic(o)&&(d||(Q.t!=="line"&&Q.t!=="listen"&&!(Q.t==="take"&&hard)));
   if(see)h.appendChild(el("div","pic",pic(o)));
   h.appendChild(el("div","ask",txt));
-  if(Q.t!=="line"){var sb=btn("say"+(see?"":" pulse"),"🔊",function(){tapSay(ask())},"Hear it again");h.appendChild(sb)}
+  h.appendChild(btn("say"+(see||Q.t==="line"?"":" pulse"),"🔊",function(){tapSay(ask())},"Hear it again"));
   c.appendChild(h);
-  if(Q.t==="listen"){if(d){var w1=el("div","lad");rung(w1,{word:o});c.appendChild(w1)}return}
+  if(Q.t==="listen"){if(d){var w1=el("div","lad");rung(w1,{word:o,say:o});c.appendChild(w1)}return}
   var A=el("div","lad"),l=q.lad;
   if(Q.t==="grow")l.forEach(function(w,i){
     var g=fresh(l,i);
-    if(i<q.i)rung(A,{word:w,pic:pic(w),mk:!d&&i===q.i-1?1:0});
+    if(i<q.i)rung(A,{word:w,at:g,how:"new",say:pair(l[i-1],w),pic:pic(w),mk:!d&&i===q.i-1?1:0});
     else if(i===q.i){
-      if(d)rung(A,{word:w,at:g,how:"new",pic:pic(w),mk:"up"});
-      else if(hard)rung(A,{bar:1,now:1});
-      else rung(A,{word:w,at:g,how:"gap on",empty:1,now:1});
+      if(d)rung(A,{word:w,at:g,how:"new",say:pair(l[i-1],w),pic:pic(w),mk:"up"});
+      else if(hard)rung(A,{bar:1,now:1,say:ask()});
+      else rung(A,{word:w,at:g,how:"gap on",empty:1,now:1,say:ask()});
     }else rung(A,{len:w.length,pic:i===l.length-1?"🍌":""});
   });
+  /* the letter that was popped; never shown for the word we are on */
+  function g2(i){return fresh(l,i)}
   if(Q.t==="take")l.forEach(function(w,i){
-    if(i>q.i)rung(A,{word:w,pic:pic(w),mk:!d&&i===q.i+1?1:0});
-    else if(i===q.i){if(d)rung(A,{word:w,pic:pic(w),mk:"dn"});else rung(A,{len:w.length,now:1})}
+    if(i>q.i)rung(A,{word:w,at:d||i>q.i+1?g2(i):-1,how:"new",say:pair(l[i+1],w),pic:pic(w),mk:!d&&i===q.i+1?1:0});
+    else if(i===q.i){if(d)rung(A,{word:w,say:pair(l[i+1],w),pic:pic(w),mk:"dn"});else rung(A,{len:w.length,now:1,say:ask()})}
     else rung(A,{len:w.length,pic:i===0?"🍌":""});
   });
   if(Q.t==="double"){
-    q.walk.forEach(function(w,i){var last=i===q.walk.length-1;rung(A,{word:w,pic:pic(w),mk:last&&!d?1:0,at:last&&!d&&!Q.add?Q.spot:-1,how:"chg"})});
-    if(d)rung(A,{word:o,at:Q.spot,how:"new",pic:pic(o),mk:"up"});else rung(A,{word:o,at:Q.spot,how:"gap on",empty:1,now:1});
+    q.walk.forEach(function(w,i){var last=i===q.walk.length-1,c2=last&&!d&&!Q.add;rung(A,{word:w,say:pair(q.walk[i-1],w),pic:pic(w),mk:last&&!d?1:0,at:c2?Q.spot:changed(q.walk[i-1],w),how:c2?"chg":"new"})});
+    if(d)rung(A,{word:o,at:Q.spot,how:"new",say:pair(Q.from,o),pic:pic(o),mk:"up"});else rung(A,{word:o,at:Q.spot,how:"gap on",empty:1,now:1,say:ask()});
   }
   if(Q.t==="line")l.forEach(function(w,i){
-    var in_=d||i<Q.at||i===q.given;
-    if(in_)rung(A,{word:w,at:d?fresh(l,i):-1,how:"new",pic:pic(w),mk:(d?i===l.length-1:i===Q.at-1)?1:0});
+    var has=function(j){return j>=0&&(d||j<Q.at||j===q.given)},b4=has(i-1);
+    if(has(i))rung(A,{word:w,at:b4?fresh(l,i):-1,how:"new",say:pair(b4?l[i-1]:"",w),pic:pic(w),mk:(d?i===l.length-1:i===Q.at-1)?1:0});
     else if(L==="easy")rung(A,{len:w.length,now:i===Q.at});else rung(A,{bar:1,now:i===Q.at});
   });
   c.appendChild(A);
@@ -375,8 +383,10 @@ function yes(){
   $("msg").textContent=end?"🍌 Yum! You finished the ladder!":(Q.clean?"🎉 Yes! ":"👍 You did it! ")+(Q.t==="line"?q.lad.join(" ➜ "):Q.from?Q.from+" ➜ "+o:o);
   drawCard();drawProg();beep(true);
   var my=turn,long=Q.t==="line";setTimeout(function(){if(my===turn)say(long?q.lad.join(". "):o)},350);
-  setTimeout(function(){if(my===turn){G.i++;nextQ()}},long?1400+q.lad.length*900:2000);
+  later(long?1400+q.lad.length*900:2000);
 }
+var nextT=0;
+function later(ms){clearTimeout(nextT);var my=turn;nextT=setTimeout(function(){if(my===turn){G.i++;nextQ()}},ms)}
 function finish(){
   var n=G.res.length,s=G.res.filter(Boolean).length,p=s/n;
   if(!G.practice){var k="best-"+game+"-"+S.level;store(k,Math.max(store(k)||0,p))}

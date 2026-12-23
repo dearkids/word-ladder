@@ -103,10 +103,10 @@ button.sl[aria-pressed=true]{border-color:var(--pri)}
 .chips b{color:var(--pri)}
 
 /* ladder: two wooden rails, one word on each step */
-.lad{position:relative;display:flex;flex-direction:column-reverse;gap:4px;max-width:420px;margin:0 auto;padding:4px 0;border:solid #b9793f;border-width:0 9px;border-radius:6px}
+.lad{position:relative;display:flex;flex-direction:column-reverse;gap:4px;max-width:380px;margin:0 40px 0 0;padding:4px 0;border:solid #b9793f;border-width:0 7px;border-radius:6px}
 .rung{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;height:var(--rh);width:100%;padding:0;background:linear-gradient(#d9a066,#d9a066) center/100% 8px no-repeat}
 .lad{--rh:clamp(33px,6.3vh,54px)}
-.lad .t{flex:none;width:min(calc(var(--rh)*.8),calc((100vw - 152px)/6));height:var(--rh);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:min(calc(var(--rh)*.74),10.4vw);font-weight:800;line-height:1;background:#eef4ff;border:2px solid #d5e0f5}
+.lad .t{flex:none;width:min(calc(var(--rh)*.8),calc((100vw - 158px)/6));height:var(--rh);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:min(calc(var(--rh)*.74),10.4vw);font-weight:800;line-height:1;background:#eef4ff;border:2px solid #d5e0f5}
 .lad .t.v{background:#ffe8ee;border-color:#f7c9d6}
 .lad .t.new{background:#d8f6e6;border-color:#1fb37a;color:#0d5a3b}
 .lad .t.v.new{color:var(--vow)}
@@ -116,8 +116,11 @@ button.sl[aria-pressed=true]{border-color:var(--pri)}
 .lad .t.dim{background:#f6efe4;border:2px dashed #cfae86}
 .lad .bar{width:44%;height:calc(var(--rh)*.78);border-radius:10px;background:#f6efe4;border:2px dashed #cfae86}
 .rung.now .bar{background:#fff;border:3px dashed var(--pri)}
-.mk{position:absolute;left:0;font-size:min(calc(var(--rh)*.66),26px);line-height:1;top:50%;transform:translateY(-50%)}
-.rp{position:absolute;right:1px;font-size:min(calc(var(--rh)*.6),25px);line-height:1;top:50%;transform:translateY(-50%)}
+.mk{position:absolute;left:-14px;font-size:min(calc(var(--rh)*.66),26px);line-height:1;top:50%;transform:translateY(-50%)}
+.rp{position:absolute;right:-1px;font-size:min(calc(var(--rh)*.6),23px);line-height:1;top:50%;transform:translateY(-50%)}
+.rs{position:absolute;right:-46px;top:50%;transform:translateY(-50%);width:36px;height:var(--rh);max-height:40px;border-radius:12px;background:#e3ecff;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center}
+.rung .rs:active{background:#b9cdf7}
+.rung.now .rs{background:var(--pri)}
 @keyframes hop{0%{margin-top:var(--rh)}60%{margin-top:-10px}}
 @keyframes hopd{0%{margin-top:calc(var(--rh)*-1)}}
 .mk.up{animation:hop .45s ease-out}.mk.dn{animation:hopd .45s ease-in}
@@ -127,7 +130,8 @@ button.sl[aria-pressed=true]{border-color:var(--pri)}
 .head .say{width:54px;height:54px}
 .say.pulse{animation:glow 1.2s 3}
 #s-learn .lad{--rh:clamp(38px,7.4vh,62px)}
-#lCard{padding:10px}
+#lCard{padding:8px 5px}
+#qCard{padding-left:5px;padding-right:5px}
 #s-learn .rung[aria-pressed=true] .t{border-color:var(--pri);background:#dfeaff}
 .tip{font-size:15px;font-weight:700;color:var(--muted);text-align:center;margin-top:6px;min-height:20px}
 
@@ -173,9 +177,11 @@ button.sl[aria-pressed=true]{border-color:var(--pri)}
 .party{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 .party b{position:absolute;top:-40px;font-size:26px;animation:fall 1.5s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(260deg)}}
-@media (max-height:600px){.picrow{margin:2px 0 4px}#s-learn{gap:5px}.chips{gap:5px}.fr h2{margin-bottom:3px}.wc{padding:4px 6px 5px}.head{min-height:44px;margin-bottom:3px}.head .say{width:46px;height:46px}.head .ask{font-size:16px}.lad{gap:3px;padding:2px 0}.opt.P{height:80px}.play{padding:3px 0}.msg{margin-bottom:4px;min-height:22px}.opts{gap:8px}.opts.three .opt.W{height:52px}.sub{margin-bottom:5px;font-size:14px}.lead{display:none}.box{padding:3px 8px 7px}.row button{min-height:44px}.note{margin-top:3px}.grid{gap:7px}.card .tx{font-size:17px}.big{min-height:50px}}
+@media (max-height:600px){.picrow{margin:2px 0 4px}#s-learn{gap:5px}.chips{gap:5px}.fr h2{margin-bottom:3px}.wc{padding:4px 6px 5px}.head{min-height:44px;margin-bottom:3px}.head .say{width:46px;height:46px}.head .ask{font-size:16px}.lad{gap:3px;padding:2px 0}#s-quiz .lad{--rh:31px}.opt.P{height:80px}.play{padding:3px 0}.msg{margin-bottom:4px;min-height:22px}.opts{gap:8px}.opts.three .opt.W{height:52px}.sub{margin-bottom:5px;font-size:14px}.lead{display:none}.box{padding:3px 8px 7px}.row button{min-height:44px}.note{margin-top:3px}.grid{gap:7px}.card .tx{font-size:17px}.big{min-height:50px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.party{display:none}.opt.hint{box-shadow:0 0 0 7px #ffb020}}
 </style>
+<link rel="icon" type="image/png" href="https://dearkids.github.io/favicon.png">
+<link rel="apple-touch-icon" href="https://dearkids.github.io/apple-touch-icon.png">
 </head>
 <body>
 <div class="app">
