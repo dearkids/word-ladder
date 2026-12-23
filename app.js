@@ -268,8 +268,10 @@ function nextQ(){
   if(Q.t==="listen")Q.ch=wordChoices(q,L);
   drawCard();drawOpts();
   if(Q.t==="line")say("Line up the words. Start with the small one.");
-  else say(Q.t==="listen"?o:(q.first?Q.from+". ":"")+"Make "+o);
+  else say(ask());
 }
+/* the full sentence, said every time: the word we have, then the word to make */
+function ask(){return Q.from&&!Q.done?Q.from+". Make "+Q.o+".":Q.o}
 function drawProg(){$("prog").innerHTML=G.list.map(function(_,i){return'<i class="'+(i<G.res.length?(G.res[i]?"ok":"miss"):i===G.i?"cur":"")+'"></i>'}).join("")}
 function rung(L,o){ /* o: word, at, how, empty, bar, len, pic, mk, now */
   var r=el("div","rung"+(o.now?" now":""));
@@ -282,12 +284,12 @@ function rung(L,o){ /* o: word, at, how, empty, bar, len, pic, mk, now */
 }
 function drawCard(){
   var c=$("qCard"),q=Q.q,o=Q.o,L=S.level,d=Q.done,hard=L==="hard";c.innerHTML="";
-  var ask={grow:Q.stage?"Where does "+(Q.t==="grow"?o[Q.spot]:"")+" go?":"Add one letter to climb up!",take:"Pop one letter to climb down!","double":Q.add?"Add one letter!":"Change one letter!",line:q.trick?"Small to tall. One word is a trick!":"Tap the words, small to tall!",listen:"Listen. Tap the word!"}[Q.t];
-  if(Q.t==="take"&&L==="easy"&&!d)ask+='<small style="font-size:17px;color:var(--ink)">Make <b style="color:var(--pri)">'+o+"</b></small>";
+  var txt={grow:Q.stage?"Where does "+(Q.t==="grow"?o[Q.spot]:"")+" go?":"Add one letter to climb up!",take:"Pop one letter to climb down!","double":Q.add?"Add one letter!":"Change one letter!",line:q.trick?"Small to tall. One word is a trick!":"Tap the words, small to tall!",listen:"Listen. Tap the word!"}[Q.t];
+  if(Q.t==="take"&&L==="easy"&&!d)txt+='<small style="font-size:17px;color:var(--ink)">Make <b style="color:var(--pri)">'+o+"</b></small>";
   var h=el("div","head"),see=pic(o)&&(d||(Q.t!=="line"&&Q.t!=="listen"&&!(Q.t==="take"&&hard)));
   if(see)h.appendChild(el("div","pic",pic(o)));
-  h.appendChild(el("div","ask",ask));
-  if(Q.t!=="line"){var sb=btn("say"+(see?"":" pulse"),"🔊",function(){tapSay(o)},"Hear the word");h.appendChild(sb)}
+  h.appendChild(el("div","ask",txt));
+  if(Q.t!=="line"){var sb=btn("say"+(see?"":" pulse"),"🔊",function(){tapSay(ask())},"Hear it again");h.appendChild(sb)}
   c.appendChild(h);
   if(Q.t==="listen"){if(d){var w1=el("div","lad");rung(w1,{word:o});c.appendChild(w1)}return}
   var A=el("div","lad"),l=q.lad;
@@ -335,14 +337,14 @@ function isRight(x,i){
   return x===(Q.t==="listen"?Q.o:Q.o[Q.spot]);
 }
 function glow(){var b=Q.b.filter(function(b){return!b.classList.contains("used")&&(Q.stage?b.x===Q.spot:isRight(b.x,b.i))})[0];if(b)b.classList.add("hint")}
-$("hint").onclick=function(){if(Q.done)return;Q.clean=false;glow();say(Q.t==="line"?Q.q.lad[Q.at]:Q.o,.5)};
+$("hint").onclick=function(){if(Q.done)return;Q.clean=false;glow();say(Q.t==="line"?Q.q.lad[Q.at]:ask(),.6)};
 function oops(b,m,other){
   beep(false);b.classList.remove("no");void b.offsetWidth;b.classList.add("no");setTimeout(function(){b.classList.remove("no")},600);
   Q.clean=false;Q.wrong++;$("msg").textContent=m;say(other);if(Q.wrong>=2)glow();
 }
 function put(i,b){
   if(Q.done)return;var w=Q.from.slice(0,i)+Q.o[Q.spot]+Q.from.slice(i);
-  if(w!==Q.o)return oops(b,"Not there. Listen again!",Q.o);
+  if(w!==Q.o)return oops(b,"Not there. Listen again!",ask());
   b.classList.add("good");b.style.opacity=1;yes();
 }
 function tap(x,b,i){
@@ -352,7 +354,7 @@ function tap(x,b,i){
     var w=Q.t==="listen"?x:Q.t==="take"?without(Q.from,i):Q.o.slice(0,Q.spot)+x+Q.o.slice(Q.spot+1);
     if(Q.t==="grow"&&S.level==="hard"&&!BY[w])w="";
     var real=w&&BY[w];
-    return oops(b,real?"That is "+w+". Try again!":"Try again!",(real?"That is "+w+". Find ":"")+Q.o);
+    return oops(b,real?"That is "+w+". Try again!":"Try again!",(real?"That is "+w+". ":"")+(Q.from?ask():(real?"Find ":"")+Q.o));
   }
   Q.b.forEach(function(y){y.classList.remove("hint")});
   if(Q.t==="line"){
@@ -361,7 +363,7 @@ function tap(x,b,i){
   }else if(Q.t==="grow"&&S.level==="hard"){
     Q.stage=1;Q.wrong=0;Q.pl=places(Q.from,Q.o[Q.spot],Q.o);
     /* the same letter twice (soon): use the place that is shown */
-    $("msg").textContent="Yes, "+x+"! Now find its place.";drawCard();drawOpts();return;
+    $("msg").textContent="Yes, "+x+"! Now find its place.";drawCard();drawOpts();say(ask());return;
   }else if(Q.t==="take"){b.textContent="💥"}
   else b.classList.add("good");
   yes();
